@@ -3,6 +3,7 @@
 //
 //  To change the look of the customer site, edit ONE line:
 //
+//      ACTIVE_THEME = "winter-poinsettia" → December Christmas: red background, evergreen, gold, wreaths, snow
 //      ACTIVE_THEME = "november-harvest" → November fall: oranges, browns, dark reds
 //      ACTIVE_THEME = "harvest-marigold" → Thanksgiving + Día de Muertos
 //                                          (marigolds, papel picado, candlelight)
@@ -15,7 +16,7 @@
 //  The admin dashboard is not affected.
 // ─────────────────────────────────────────────────────────────
 
-export const ACTIVE_THEME = "november-harvest";
+export const ACTIVE_THEME = "winter-poinsettia";
 
 // Files that get re-colored (customer-facing pages only)
 const THEMED_FILES = /src\/(App|BouquetBuilder|CustomerPortal)\.jsx$/;
@@ -410,6 +411,183 @@ const THEMES = {
 
       return `<div class="pp-glow" aria-hidden="true"></div>` +
         `<div class="pp-leaves" aria-hidden="true">${leaves}</div>` +
+        `<div class="pp-garland" aria-hidden="true">${garland("pp-wide", 28)}${garland("pp-narrow", 9)}</div>`;
+    })(),
+  },
+  // ── December: Christmas — red background, evergreen, gold, wreaths, live snow ──
+  "winter-poinsettia": {
+    themeColor: "#5E0B15",
+    logo: "/logo-winter-poinsettia.svg",
+
+    // Page backgrounds go see-through so the candle glow, evergreen garland
+    // and falling snow (drawn on <body>) show behind the cards.
+    literals: {
+      "linear-gradient(160deg, #fff0f6 0%, #fce4ec 50%, #f8d7e8 100%)": "transparent",
+      "linear-gradient(135deg, #fff0f6 0%, #fce4ec 40%, #f8bbd0 100%)": "transparent",
+      "drop-shadow(0 4px 16px rgba(180,80,120,0.18))": "drop-shadow(0 0 22px rgba(242,210,122,0.25))",
+    },
+
+    bg: {
+      "#ffffff": "#741621",   // cards → rich Christmas red
+      "#fafafa": "#6A1220",
+      "#fff0f6": "#7E1B27", "#fff8fb": "#7E1B27", "#fdf8f5": "#7E1B27", "#fdf6f9": "#7E1B27",
+      "#fce4ec": "#882231", "#f8e0eb": "#882231", "#f8d7e8": "#882231",
+      "#f8bbd0": "#94293A",
+      "#d4547a": "#1F6B3F",   // main accent (buttons) → evergreen
+      "#c0396a": "#17532F",
+      "#8b3a5e": "#14472A",
+      "#2a0d1e": "#2A0509",
+      "#e8b4c8": "#A8424F",
+      "#ffebee": "#4A0A12", "#e8f5e9": "#1D3A26", "#e0f2f1": "#1A3530",
+      "#f3e5f5": "#3A1A33", "#fff8e1": "#4A3A14", "#e3f2fd": "#1A2A3A",
+      "#f4a7b9": "#E8C15A",   // current step in progress bars → gold
+      "#f0d0de": "#9A3442",   // empty step in progress bars
+      "#e8a0b8": "#3E7A55",   // button while loading
+    },
+
+    text: {
+      "#8b3a5e": "#FFF6E8",   // headings / labels → snow cream
+      "#b06080": "#F3D9A8",   // secondary text → champagne
+      "#d4547a": "#F5CF68",   // accent text → gold
+      "#c49aae": "#E0A8A8",   // muted → soft rose
+      "#5a2a3e": "#FBEFE2", "#3a1a2e": "#FFF6E8", "#2d3436": "#FBEFE2",
+      "#f4a7b9": "#FFD1D1",
+      "#c0392b": "#FFB4A8", "#c62828": "#FFB4A8",
+      "#2e7d32": "#A8E6A0", "#00695c": "#9EE0CE", "#6a1b9a": "#E8C0F0", "#1565c0": "#B4D6FA",
+    },
+
+    border: {
+      "#f0d0de": "#9A3442",
+      "#f4a7b9": "#B85563",
+      "#d4547a": "#E8C15A",
+      "#f8e8f0": "#862030",
+      "#e8b4c8": "#A8424F",
+    },
+
+    rgba: {
+      bg:     { "255,255,255": [116, 22, 33, 1], "58,26,46": [30, 3, 7, 1.3] },
+      shadow: { "180,80,120": [40, 0, 6, 2], "212,84,122": [232, 193, 90, 1], "58,26,46": [30, 0, 5, 1.4] },
+    },
+
+    css: `
+      html.pp-themed, html.pp-themed body { background: #5E0B15; color-scheme: dark; }
+      html.pp-themed body { color: #FFF6E8; margin: 0; }
+      html.pp-themed input, html.pp-themed textarea, html.pp-themed select { color: #FFF6E8; }
+      html.pp-themed input::placeholder, html.pp-themed textarea::placeholder { color: #D99A9F; opacity: 1; }
+      html.pp-themed button { border-bottom: 1.5px solid #9A3442; }
+      html.pp-themed #root { position: relative; z-index: 1; }
+
+      .pp-glow, .pp-garland, .pp-snow { display: none; }
+
+      /* warm candle glow + red/green corners behind everything */
+      html.pp-themed .pp-glow { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background:
+          radial-gradient(ellipse 70% 45% at 50% -8%, rgba(242,210,122,.18), transparent 70%),
+          radial-gradient(ellipse 60% 40% at 0% 105%, rgba(31,107,63,.30), transparent 70%),
+          radial-gradient(ellipse 60% 40% at 100% 105%, rgba(31,107,63,.30), transparent 70%),
+          radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(40,2,8,.55) 100%); }
+
+      /* evergreen garland with ornaments, poinsettias and twinkle lights */
+      html.pp-themed .pp-garland { display: block; position: relative; z-index: 2; pointer-events: none; line-height: 0; }
+      .pp-garland svg { width: 100%; max-width: 1400px; margin: 0 auto; height: auto; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+      .pp-garland .pp-sway { transform-box: fill-box; transform-origin: 50% 0; animation: pp-sway 5s ease-in-out infinite; }
+      .pp-garland .pp-light { animation: pp-twinkle 2.4s ease-in-out infinite; }
+      .pp-garland .pp-wide { display: block; } .pp-garland .pp-narrow { display: none; }
+      @media (max-width: 640px) { .pp-garland .pp-wide { display: none; } .pp-garland .pp-narrow { display: block; } }
+      @keyframes pp-sway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+      @keyframes pp-twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+      /* falling snow */
+      html.pp-themed .pp-snow { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+      .pp-snow svg { position: absolute; top: -30px; animation: pp-snowfall linear infinite; filter: drop-shadow(0 0 2px rgba(255,255,255,.5)); }
+      .pp-snow svg:nth-child(3n) { animation-name: pp-snowfall-b; }
+      @keyframes pp-snowfall {
+        0%   { transform: translate3d(0, -30px, 0) rotate(0deg); }
+        50%  { transform: translate3d(-20px, 55vh, 0) rotate(90deg); }
+        100% { transform: translate3d(25px, 110vh, 0) rotate(180deg); }
+      }
+      @keyframes pp-snowfall-b {
+        0%   { transform: translate3d(0, -30px, 0) rotate(0deg); }
+        35%  { transform: translate3d(30px, 38vh, 0) rotate(-70deg); }
+        70%  { transform: translate3d(-15px, 76vh, 0) rotate(-140deg); }
+        100% { transform: translate3d(20px, 110vh, 0) rotate(-200deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pp-garland .pp-sway, .pp-garland .pp-light { animation: none; }
+        .pp-snow svg { animation: none; opacity: .4; }
+        .pp-snow svg:nth-child(odd)  { top: 35%; }
+        .pp-snow svg:nth-child(even) { top: 72%; }
+      }
+    `,
+
+    bodyHtml: (() => {
+      const PINES = ["#1F5A35", "#2E7044", "#174A2B", "#3C8150", "#245F3C"];
+      const ORNAMENTS = ["#D4A845", "#F4F4F4", "#2E7044", "#E8C15A", "#C0C7CC"];
+      const LIGHTS = ["#FFD66B", "#FF5A5F", "#8FDCFF", "#A8E08A", "#FFB3C7"];
+
+      const ornament = (c, len) =>
+        `<path d="M0,0 L0,${len}" stroke="#C9A063" stroke-width="1"/>` +
+        `<rect x="-2.6" y="${len}" width="5.2" height="3.6" rx="1" fill="#C9A063"/>` +
+        `<circle cx="0" cy="${len + 10}" r="7.5" fill="${c}"/>` +
+        `<ellipse cx="-2.6" cy="${len + 7}" rx="2" ry="3" fill="rgba(255,255,255,.45)" transform="rotate(-25 -2.6 ${len + 7})"/>`;
+      const wreath = () => {
+        let ring = "";
+        for (let k = 0; k < 22; k++) {
+          const a = k * Math.PI * 2 / 22, r = 9;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r, t = a * 180 / Math.PI + 90;
+          ring += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.4" ry="5" fill="${PINES[k % PINES.length]}" transform="rotate(${(t + (k % 2 ? 25 : -25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+        }
+        const berries = [[-7, -6], [8, -4], [6, 7], [-8, 5], [0, -10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#E0303F"/>`).join("");
+        const bow = `<path d="M0,9 C-6,4 -10,6 -9,11 C-8,15 -3,13 0,9 Z M0,9 C6,4 10,6 9,11 C8,15 3,13 0,9 Z" fill="#B3202F"/>` +
+          `<path d="M-1,10 L-4,19 M1,10 L4,19" stroke="#B3202F" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="9.5" r="2" fill="#8E1824"/>`;
+        return ring + berries + bow;
+      };
+      const flake = (s) =>
+        `<g stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round">` +
+        [0, 60, 120].map(r => `<path d="M0,-${s} L0,${s} M-2.5,-${s - 3} L0,-${s - 5} L2.5,-${s - 3} M-2.5,${s - 3} L0,${s - 5} L2.5,${s - 3}" transform="rotate(${r})"/>`).join("") +
+        `</g>`;
+
+      // Garland: a sagging evergreen bough with ornaments, poinsettias and lights
+      const garland = (cls, n) => {
+        const step = 46, width = n * step + 20, sag = Math.min(18, width * 0.015);
+        const yAt = (x) => 12 + sag * Math.sin(Math.PI * x / width);
+        let needles = "";
+        for (let x = 0, k = 0; x <= width; x += 8, k++) {
+          const y = yAt(x);
+          for (let j = 0; j < 5; j++) {
+            const a = (-150 + ((k * 53 + j * 71) % 300)) * Math.PI / 180;
+            const L = 8 + ((k * 7 + j * 11) % 7);
+            needles += `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${(x + Math.cos(a) * L).toFixed(1)},${(y + Math.sin(a) * L * 0.7).toFixed(1)}" stroke="${PINES[(k + j) % PINES.length]}" stroke-width="2.2" stroke-linecap="round"/>`;
+          }
+        }
+        const hangs = Array.from({ length: n }, (_, i) => {
+          const x = 20 + i * step + (i % 2 ? 6 : 0), y = yAt(x);
+          if (i % 4 === 1) return `<g transform="translate(${x},${y + 3})"><g class="pp-sway" style="animation-delay:-${(i * 0.61) % 5}s"><path d="M0,0 L0,8" stroke="#C9A063" stroke-width="1"/><g transform="translate(0,18) scale(1.1)">${wreath()}</g></g></g>`;
+          const len = 10 + ((i * 7) % 4) * 4;
+          return `<g transform="translate(${x},${y + 3})"><g class="pp-sway" style="animation-delay:-${(i * 0.61) % 5}s">${ornament(ORNAMENTS[(i * 3) % ORNAMENTS.length], len)}</g></g>`;
+        }).join("");
+        const lights = Array.from({ length: n * 2 }, (_, i) => {
+          const x = 8 + i * (step / 2) + 11, y = yAt(x) + (i % 2 ? 5 : -4);
+          return `<circle class="pp-light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${LIGHTS[i % LIGHTS.length]}" style="animation-delay:-${(i * 0.37) % 2.4}s"/>`;
+        }).join("");
+        return `<svg class="${cls}" viewBox="0 0 ${width} ${sag + 62}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">` +
+          `${needles}${lights}${hangs}</svg>`;
+      };
+
+      // Live snow: 70 flakes at different sizes, speeds and depths
+      const flakes = Array.from({ length: 70 }, (_, i) => {
+        const left = ((i * 37) % 100) + ((i * 13) % 10) / 10;
+        const big = i % 4 === 0;
+        const size = big ? 14 + (i % 3) * 4 : 5 + ((i * 7) % 7);
+        const dur = big ? 11 + (i % 6) : 7 + ((i * 11) % 8);
+        const delay = (i * 1.3) % dur;
+        const op = big ? .95 : .65 + ((i * 3) % 4) / 10;
+        return `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="left:${left.toFixed(1)}%;opacity:${op.toFixed(2)};animation-duration:${dur}s;animation-delay:-${delay.toFixed(1)}s">` +
+          (big ? flake(8) : `<circle r="7" fill="#FFFFFF"/>`) + `</svg>`;
+      }).join("");
+
+      return `<div class="pp-glow" aria-hidden="true"></div>` +
+        `<div class="pp-snow" aria-hidden="true">${flakes}</div>` +
         `<div class="pp-garland" aria-hidden="true">${garland("pp-wide", 28)}${garland("pp-narrow", 9)}</div>`;
     })(),
   },
