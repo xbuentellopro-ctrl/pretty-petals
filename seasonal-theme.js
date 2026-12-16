@@ -414,7 +414,7 @@ const THEMES = {
         `<div class="pp-garland" aria-hidden="true">${garland("pp-wide", 28)}${garland("pp-narrow", 9)}</div>`;
     })(),
   },
-  // ── December: Christmas — red background, evergreen, gold, wreaths, live snow ──
+  // ── December: Christmas — red background, wreaths, live snow, Santa silhouette crossing the moon ──
   "winter-poinsettia": {
     themeColor: "#5E0B15",
     logo: "/logo-winter-poinsettia.svg",
@@ -477,7 +477,7 @@ const THEMES = {
       html.pp-themed button { border-bottom: 1.5px solid #9A3442; }
       html.pp-themed #root { position: relative; z-index: 1; }
 
-      .pp-glow, .pp-garland, .pp-snow { display: none; }
+      .pp-glow, .pp-garland, .pp-snow, .pp-santa { display: none; }
 
       /* warm candle glow + red/green corners behind everything */
       html.pp-themed .pp-glow { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -512,8 +512,33 @@ const THEMES = {
         70%  { transform: translate3d(-15px, 76vh, 0) rotate(-140deg); }
         100% { transform: translate3d(20px, 110vh, 0) rotate(-200deg); }
       }
+
+      /* Santa + reindeer flying across the sky */
+      .pp-santa { display: none; }
+      html.pp-themed .pp-santa { display: block; position: fixed; top: 13vh; left: 0; z-index: 0; pointer-events: none;
+        width: 300px; animation: pp-fly 55s linear infinite; animation-delay: -4s; }
+      .pp-santa svg { width: 100%; height: auto; display: block; animation: pp-bob 3.2s ease-in-out infinite alternate;
+        filter: drop-shadow(0 0 1.2px rgba(255,226,160,.85)) drop-shadow(0 0 14px rgba(255,226,160,.25)); }
+      /* full moon the sleigh crosses in front of */
+      .pp-moon { display: none; }
+      html.pp-themed .pp-moon { display: block; position: fixed; z-index: 0; pointer-events: none;
+        top: calc(13vh - 36px); right: 22vw; width: 150px; height: 150px; border-radius: 50%;
+        background: radial-gradient(circle at 40% 38%, #FFF8E4 0%, #F6E7BE 55%, #E9D29A 100%);
+        box-shadow: 0 0 40px 12px rgba(255,236,180,.28), 0 0 120px 40px rgba(255,236,180,.12); opacity: .92; }
+      @media (max-width: 640px) { html.pp-themed .pp-moon { width: 74px; height: 74px; right: auto; left: 5vw; top: 128px; } }
+      .pp-santa .pp-spark { animation: pp-twinkle 1.2s ease-in-out infinite; }
+      .pp-santa .pp-nose { animation: pp-glow-nose 1s ease-in-out infinite alternate; }
+      @media (max-width: 640px) { html.pp-themed .pp-santa { width: 200px; top: 11vh; animation-duration: 40s; } }
+      @keyframes pp-fly {
+        0%   { transform: translate3d(-300px, 30px, 0) rotate(-3deg); }
+        80%  { transform: translate3d(calc(100vw + 30px), -30px, 0) rotate(-5deg); }
+        100% { transform: translate3d(calc(100vw + 30px), -30px, 0) rotate(-5deg); }
+      }
+      @keyframes pp-bob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+      @keyframes pp-glow-nose { from { opacity: .7; } to { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) {
         .pp-garland .pp-sway, .pp-garland .pp-light { animation: none; }
+        html.pp-themed .pp-santa { display: none; }
         .pp-snow svg { animation: none; opacity: .4; }
         .pp-snow svg:nth-child(odd)  { top: 35%; }
         .pp-snow svg:nth-child(even) { top: 72%; }
@@ -586,7 +611,70 @@ const THEMES = {
           (big ? flake(8) : `<circle r="7" fill="#FFFFFF"/>`) + `</svg>`;
       }).join("");
 
-      return `<div class="pp-glow" aria-hidden="true"></div>` +
+
+      // Santa in his sleigh, pulled by three reindeer (Rudolph in front)
+      // Santa's sleigh + reindeer as a moonlit silhouette (classic Christmas-card look).
+      // Each leg swings at the hip and bends at the knee/hock on a gallop cycle.
+      const SIL = "#1E0307";
+      const CYCLE = 0.8;   // seconds per stride
+      const rot = (vals, px, py, begin) =>
+        `<animateTransform attributeName="transform" type="rotate" dur="${CYCLE}s" begin="-${begin.toFixed(2)}s" repeatCount="indefinite" ` +
+        `calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines="${Array(4).fill(".45 0 .55 1").join(";")}" ` +
+        `values="${vals.map(v => `${v} ${px} ${py}`).join(";")}"/>`;
+      const leg = (hx, hy, hip, knee, phase, front) => {
+        const up = front ? 10 : 11, low = front ? 13 : 12;
+        return `<g>${rot(hip, hx, hy, phase)}` +
+          `<path d="M${hx},${hy - 2} L${hx},${hy + up}" stroke="${SIL}" stroke-width="${front ? 3.2 : 4.2}" stroke-linecap="round"/>` +
+          `<g>${rot(knee, hx, hy + up, phase)}` +
+            `<path d="M${hx},${hy + up} L${hx},${hy + up + low}" stroke="${SIL}" stroke-width="1.7" stroke-linecap="round"/>` +
+            `<path d="M${hx - 1.4},${hy + up + low} L${hx + 1.6},${hy + up + low} L${hx + 1.2},${hy + up + low + 2.2} L${hx - 1.2},${hy + up + low + 2.2} Z" fill="${SIL}"/>` +
+          `</g></g>`;
+      };
+      const F_HIP = [-60, -20, 35, 15, -60], F_KNEE = [-5, 5, 25, 105, -5];
+      const H_HIP = [50, 60, -5, -40, 50],  H_KNEE = [15, 10, 75, 40, 15];
+      const reindeer = (x, y, lead, offset) => {
+        const t = (k) => (offset + k) % CYCLE;
+        return `<g transform="translate(${x},${y})"><g>` +
+          `<animateTransform attributeName="transform" type="translate" dur="${CYCLE}s" begin="-${offset.toFixed(2)}s" repeatCount="indefinite" values="0 0;0 -2;0 0;0 1.3;0 0"/>` +
+          leg(-12, 2, H_HIP, H_KNEE, t(0.07), false) + leg(12, 3, F_HIP, F_KNEE, t(0.07), true) +
+          `<path d="M-21,-6 C-25,-10 -27,-8 -24,-3 Z" fill="${SIL}"/>` +
+          `<path d="M-22,-3 C-21,-8 -14,-10 -6,-9 C2,-8 8,-11 14,-11 C19,-11 22,-7 22,-1 C22,4 18,6 13,6 C6,7 -4,6 -12,6 C-18,6 -23,3 -22,-3 Z" fill="${SIL}"/>` +
+          `<g>` +
+            `<animateTransform attributeName="transform" type="rotate" dur="${CYCLE}s" begin="-${offset.toFixed(2)}s" repeatCount="indefinite" values="0 16 -9;-4 16 -9;0 16 -9;3 16 -9;0 16 -9"/>` +
+            `<path d="M13,-10 C16,-16 20,-23 25,-28 L30,-26 C26,-20 23,-12 21,-3 Z" fill="${SIL}"/>` +
+            `<path d="M24,-30 C27,-33 31,-32 34,-30 L39,-27 C40,-25 38,-24 36,-24 L31,-24 C28,-24 25,-26 24,-28 Z" fill="${SIL}"/>` +
+            `<path d="M26,-31 L21,-35 L25,-28 Z" fill="${SIL}"/>` +
+            `<path d="M27,-32 C25,-38 21,-43 16,-48 M22,-41 L24,-48 M19,-45 L16.5,-52 M28,-32 C30,-39 28,-46 24,-52 M29,-41 L34,-46 M26.5,-47 L30,-53" stroke="${SIL}" stroke-width="1.5" stroke-linecap="round" fill="none"/>` +
+            (lead ? `<circle cx="39.5" cy="-26" r="7" fill="rgba(255,50,50,.35)"/><circle class="pp-nose" cx="39.5" cy="-26" r="2.6" fill="#FF3B3B"/>` : "") +
+          `</g>` +
+          leg(-15, 2, H_HIP, H_KNEE, t(0), false) + leg(15, 3, F_HIP, F_KNEE, t(0), true) +
+        `</g></g>`;
+      };
+      const sleigh =
+        `<g transform="translate(52,50)" fill="${SIL}">` +
+          `<path d="M-44,-9 C-49,-21 -41,-32 -33,-30 C-27,-29 -26,-21 -28,-9 Z"/>` +             // toy sack
+          `<ellipse cx="-36" cy="-31" rx="3" ry="2"/>` +                                            // sack tie
+          `<path d="M-29,-8 C-30,-16 -27,-23 -20,-25.5 C-14,-27.5 -8,-25 -6,-19 C-4.5,-15 -4.5,-11 -5,-8 Z"/>` + // Santa's body
+          `<circle cx="-12" cy="-29.5" r="5.4"/>` +                                                   // head
+          `<circle cx="-6.8" cy="-30" r="1.5"/>` +                                                    // nose
+          `<path d="M-9.5,-29 C-5,-28 -3.8,-24 -5.5,-20.5 C-7,-17.5 -10.5,-18.5 -12.5,-21 C-14,-23 -13.5,-26 -12.5,-27 Z"/>` + // fluffy beard
+          `<path d="M-6.5,-32 C-6,-38.5 -8.5,-43.5 -13,-43.8 C-18,-44 -21.8,-40.5 -24.2,-34.5 L-21.6,-33.8 C-20.2,-36.6 -18.6,-37.6 -17.8,-34.6 L-18.2,-31.5 Z"/>` + // hat drooping back
+          `<circle cx="-23.6" cy="-32.6" r="2.7"/>` +                                                 // pom-pom
+          `<path d="M-19.6,-31.4 C-19.6,-33.6 -18.6,-34.4 -17,-34.6 C-13,-35.4 -9,-35.2 -6.2,-34 C-4.8,-33.4 -4.6,-30.8 -6,-30.2 C-9.5,-31.4 -14,-31.4 -18,-29.6 C-19.2,-29.2 -19.8,-30.2 -19.6,-31.4 Z"/>` + // fur brim
+          `<path d="M-11,-21 L-3.5,-15 L4,-17" stroke="${SIL}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` + // arm
+          `<circle cx="5" cy="-17.2" r="2.3"/>` +                                                    // mitten
+          `<path d="M-42,-12 C-42,-19 -37,-21 -33,-17 L-29,-8 L8,-8 C14,-8 16,-16 22,-19 C27,-21 30,-16 26,-13 C22,-11 21,-4 19,2 C17,8 11,10 5,10 L-31,10 C-39,10 -43,3 -42,-12 Z"/>` +
+          `<path d="M-30,10 L-30,16 M8,10 L8,16" stroke="${SIL}" stroke-width="2.2"/>` +
+          `<path d="M-40,16 L22,16 C31,16 33,8 27,6" stroke="${SIL}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+        `</g>`;
+      const reins = `<path d="M57,33 Q100,38 130,35 Q160,32 186,30 Q214,28 242,26" stroke="${SIL}" stroke-width="1" fill="none"/>`;
+      const sparks = [[0, 64, 1.8], [-12, 70, 1.3], [-24, 66, 1.6], [-36, 72, 1.1], [-48, 68, 1.4]]
+        .map(([x, y, r], k) => `<circle class="pp-spark" cx="${x + 14}" cy="${y}" r="${r}" fill="#FFE9A8" style="animation-delay:-${k * 0.25}s"/>`).join("");
+      const santa = `<div class="pp-santa" aria-hidden="true"><svg viewBox="-40 -30 340 120">` +
+        sparks + reins + sleigh + reindeer(124, 52, false, 0.27) + reindeer(180, 48, false, 0.53) + reindeer(236, 44, true, 0) + `</svg></div>`;
+      const moon = `<div class="pp-moon" aria-hidden="true"></div>`;
+
+      return `<div class="pp-glow" aria-hidden="true"></div>` + moon + santa +
         `<div class="pp-snow" aria-hidden="true">${flakes}</div>` +
         `<div class="pp-garland" aria-hidden="true">${garland("pp-wide", 28)}${garland("pp-narrow", 9)}</div>`;
     })(),
